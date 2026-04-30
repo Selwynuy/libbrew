@@ -1,26 +1,198 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Lib.brew brand tokens — exposed as Tailwind v4 theme so utilities like
+   bg-cream, text-coffee, border-amber generate automatically. */
+@theme {
+  --color-cream: #f5ede0;
+  --color-cream-light: #fcf9f3;
+  --color-coffee: #3e2a1f;
+  --color-coffee-50: #7a5c4a;
+  --color-coffee-100: #624534;
+  --color-coffee-200: #4f3526;
+  --color-coffee-300: #3e2a1f;
+  --color-coffee-400: #2c1d14;
+  --color-coffee-500: #1a100a;
+  --color-coffee-deep: #2c1d14;
+  --color-amber: #c9913a;
+  --color-amber-light: #e0ae5c;
+  --color-amber-dark: #a57628;
+  --color-forest: #3d4a2a;
+  --color-forest-light: #566840;
+  --color-forest-dark: #2a3320;
+  --color-sand: #e8dcc4;
+  --color-ink: #1f1611;
+
+  --font-display: var(--font-oswald), "Helvetica Neue Condensed", "Arial Narrow", sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, serif;
+  --font-sans: var(--font-inter-tight), system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
+
+  --background-image-warm-glow: radial-gradient(
+    ellipse at center,
+    rgba(224, 174, 92, 0.15) 0%,
+    transparent 70%
+  );
+  --background-image-paper-grain: radial-gradient(
+    ellipse at top,
+    rgba(201, 145, 58, 0.08) 0%,
+    transparent 60%
+  );
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--color-cream);
+  color: var(--color-coffee-deep);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Paper grain texture overlay — gives the whole site a printed feel */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.4;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.24 0 0 0 0 0.16 0 0 0 0 0.12 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+  mix-blend-mode: multiply;
+}
+
+::selection {
+  background: var(--color-amber);
+  color: var(--color-cream);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-cream);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-coffee);
+  border-radius: 0;
+}
+
+.font-display {
+  font-family: var(--font-display);
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+}
+
+.font-serif {
+  font-family: var(--font-serif);
+  font-feature-settings: "ss01", "ss02";
+  letter-spacing: -0.02em;
+  text-transform: none;
+}
+
+.bookmark-tag::before {
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 8px solid var(--color-amber);
+  margin-right: 0.5em;
+  vertical-align: middle;
+}
+
+.underline-sketch {
+  background-image: linear-gradient(
+    to right,
+    var(--color-amber) 0%,
+    var(--color-amber) 100%
+  );
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 100% 3px;
+  padding-bottom: 2px;
+}
+
+.vignette {
+  position: relative;
+}
+.vignette::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 40%,
+    rgba(62, 42, 31, 0.18) 100%
+  );
+  pointer-events: none;
+}
+
+.spine-line {
+  position: relative;
+}
+.spine-line::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--color-amber) 20%,
+    var(--color-amber) 80%,
+    transparent
+  );
+}
+
+@keyframes scroll-x {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+.animate-marquee {
+  animation: scroll-x 40s linear infinite;
+}
+
+@keyframes glow-pulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(201, 145, 58, 0.6);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(201, 145, 58, 0);
+  }
+}
+.animate-glow {
+  animation: glow-pulse 2.5s ease-in-out infinite;
+}
+
+.reveal {
+  opacity: 0;
+  animation: fadeUp 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
